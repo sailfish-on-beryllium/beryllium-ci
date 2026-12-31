@@ -36,7 +36,9 @@ jobs:
 
       - name: mic
         run: |
-          docker run --rm --privileged \
+          # The pack scripts set up several loop devices; the container's own
+          # /dev only has those that existed when it started.
+          docker run --rm --privileged -v /dev:/dev \
             -e RELEASE -e EXTRA_NAME \
             -v "$PWD:/work" -w /work \
             "$SDK_IMAGE" bash -c '. ./beryllium.env && ./run-mic.sh'
