@@ -1,0 +1,70 @@
+# Image build, the GitHub counterpart of .gitlab-ci.yml: run-mic.sh in the
+# same Platform SDK container. Runs on a self-hosted runner, so only on tags
+# and by hand; never on pull requests, whose code would run on that machine.
+#
+# Tag <release>[-<n>], e.g. 5.1.0.11-1: builds that release and publishes the
+# zip as a GitHub release. By hand: Actions > image > Run workflow.
+name: image
+
+on:
+  push:
+    tags: ['*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Sailfish OS release
+        default: 5.1.0.11
+
+permissions:
+  contents: write
+
+env:
+  SDK_IMAGE: docker.io/coderus/sailfishos-platform-sdk-base:5.1.0.11
+
+jobs:
+  image:
+    runs-on: [self-hosted, linux, x64, sailfish]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then r=${GITHUB_REF_NAME%%-*}; else r=${{ inputs.release }}; fi
+          echo "RELEASE=$r" >> "$GITHUB_ENV"
+          echo "EXTRA_NAME=-$(date +%Y%m%d)" >> "$GITHUB_ENV"
+
+      - name: mic
+        run: |
+          docker run --rm --privileged \
+            -e RELEASE -e EXTRA_NAME \
+            -v "$PWD:/work" -w /work \
+            "$SDK_IMAGE" bash -c '. ./beryllium.env && ./run-mic.sh'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sfe-beryllium-${{ env.RELEASE }}${{ env.EXTRA_NAME }}
+          path: |
+            sfe-*/*.zip
+            sfe-*/*.packages
+            sfe-*/*.urls
+          if-no-files-found: error
+
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api=https://api.github.com/repos/$GITHUB_REPOSITORY
+          id=$(curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" \
+                 -d "{\"tag_name\":\"$GITHUB_REF_NAME\",\"name\":\"Sailfish OS $RELEASE for the Poco F1 ($GITHUB_REF_NAME)\"}" \
+                 "$api/releases" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          for f in sfe-*/*.zip sfe-*/*.packages; do
+            curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Content-Type: application/octet-stream" --data-binary @"$f" \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$(basename "$f")" >/dev/null
+          done
+
+      - name: Clean up
+        if: always()
+        run: docker run --rm -v "$PWD:/work" -w /work "$SDK_IMAGE" sudo rm -rf sfe-*

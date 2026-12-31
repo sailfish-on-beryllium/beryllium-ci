@@ -1,0 +1,22 @@
+image: coderus/sailfishos-platform-sdk-base:5.1.0.11
+
+before_script:
+ - source beryllium.env
+
+stages:
+ - build
+
+run-build:
+  stage: build
+  script:
+  - ./run-mic.sh
+
+  only:
+   - web
+   - tags
+
+  artifacts:
+    paths:
+    - sfe-*/*.zip
+    - sfe-*/*.packages
+    - sfe-*/*.urls
