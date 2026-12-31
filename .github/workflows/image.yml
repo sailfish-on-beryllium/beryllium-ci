@@ -67,4 +67,8 @@ jobs:
 
       - name: Clean up
         if: always()
-        run: docker run --rm -v "$PWD:/work" -w /work "$SDK_IMAGE" sudo rm -rf sfe-*
+        run: |
+          # mic writes as root; remove its output from inside the container.
+          # Without --privileged, SELinux would refuse the volume.
+          docker run --rm --security-opt label=disable -v "$PWD:/work" -w /work \
+            "$SDK_IMAGE" bash -c 'rm -rf sfe-*'
