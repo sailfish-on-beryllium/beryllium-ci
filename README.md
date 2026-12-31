@@ -14,7 +14,7 @@ see droid-config-beryllium's README). This repository builds no packages.
 |---|---|
 | `Jolla-@RELEASE@-beryllium-@ARCH@.ks` | the kickstart droid-config-beryllium generates; it names the package repository as `adaptation-community` |
 | `beryllium.env` | device, architecture and release |
-| `run-mic.sh` | `mic create fs` with the release as a token |
+| `run-mic.sh` | `mic create loop` with the release as a token, as droid-hal-device builds this device |
 | `.gitlab-ci.yml` | GitLab CI, as in sailfishos-porters-ci |
 | `.github/workflows/image.yml` | the same build on GitHub Actions (self-hosted runner) |
 
