@@ -12,7 +12,7 @@ see droid-config-beryllium's README). This repository builds no packages.
 
 | File | Purpose |
 |---|---|
-| `Jolla-@RELEASE@-beryllium-@ARCH@.ks` | the kickstart droid-config-beryllium generates, with the package repository as `adaptation-community` |
+| `Jolla-@RELEASE@-beryllium-@ARCH@.ks` | the kickstart droid-config-beryllium generates; it names the package repository as `adaptation-community` |
 | `beryllium.env` | device, architecture and release |
 | `run-mic.sh` | `mic create fs` with the release as a token |
 | `.gitlab-ci.yml` | GitLab CI, as in sailfishos-porters-ci |
@@ -33,7 +33,6 @@ INSTALL.md describes.
 
 ## When the kickstart changes
 
-The kickstart is a copy. After a change of droid-config-beryllium's kickstart
-files, take the new one from a build
-(`hybris/droid-configs/installroot/usr/share/kickstarts/`) and put the
-package repository line back in front of `adaptation-community-common`.
+The kickstart is a copy of the one droid-config-beryllium generates. After a
+change of its kickstart or ssu files, take the new one from a build
+(`hybris/droid-configs/installroot/usr/share/kickstarts/`).
