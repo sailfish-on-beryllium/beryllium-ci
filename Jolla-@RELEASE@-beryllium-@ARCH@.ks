@@ -93,13 +93,6 @@ sed -i /etc/zypp/zypp.conf \
 pkg_gpgcheck = off
 '
 ### end 90_accept_unsigned_packages
-### begin 90_zypper_skip_check_access_deleted
-sed -i /etc/zypp/zypper.conf \
-    -e '/^# *psCheckAccessDeleted =/ c \
-# Modified by kickstart. See sdk-configs sources\
-psCheckAccessDeleted = no
-'
-### end 90_zypper_skip_check_access_deleted
 %end
 
 %post --nochroot --erroronfail
