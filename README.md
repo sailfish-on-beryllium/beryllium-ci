@@ -31,6 +31,11 @@ see droid-config-beryllium's README). This repository builds no packages.
 The result is in `sfe-beryllium-<release>-<date>/`; flash it as droid-config-beryllium's
 INSTALL.md describes.
 
+The zip is named `Sailfish_OS--<date>-<release>-beryllium-<version>.zip`. The
+double dash is expected: `EXTRA_NAME` starts with a dash, as in HADK (`-my1`)
+and sailfishos-porters-ci (`-devel-<date>`), and the kickstart's pack script,
+the same as Jolla's (droid-config-sony-lena), adds one after it.
+
 ## When the kickstart changes
 
 The kickstart is a copy of the one droid-config-beryllium generates. After a
