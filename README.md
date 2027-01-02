@@ -41,8 +41,9 @@ the same as Jolla's (droid-config-sony-lena), adds one after it.
 The kickstart is a copy of the one droid-config-beryllium generates. After a
 change of its kickstart or ssu files, take the new one from a build
 (`hybris/droid-configs/installroot/usr/share/kickstarts/`).
-Then remove the `90_zypper_skip_check_access_deleted` block: the Platform SDK
-adds that snippet to the build target (`/usr/share/ssu/kickstart/post/`, owned
-by no package), and it edits `/etc/zypp/zypper.conf`, which the image does not
-have, since zypper is not in it. mic stops with "Failed to execute %pre script".
-The sailfishos-porters-ci kickstarts do not have it either.
+Then remove the two `90_*` blocks, `90_accept_unsigned_packages` and
+`90_zypper_skip_check_access_deleted`. The Platform SDK adds these snippets to
+the build target (`/usr/share/ssu/kickstart/post/`, owned by no package); they
+are build-host settings, and the sailfishos-porters-ci kickstarts do not have
+them. The second one edits `/etc/zypp/zypper.conf`, which the image does not
+have, since zypper is not in it: mic stops with "Failed to execute %pre script".

@@ -86,13 +86,6 @@ else
     ssu mode 4
 fi
 ### end 60_ssu
-### begin 90_accept_unsigned_packages
-sed -i /etc/zypp/zypp.conf \
-    -e '/^# pkg_gpgcheck =/ c \
-# Modified by kickstart. See sdk-configs sources\
-pkg_gpgcheck = off
-'
-### end 90_accept_unsigned_packages
 %end
 
 %post --nochroot --erroronfail
